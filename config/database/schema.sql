@@ -1,4 +1,4 @@
-CREATE DATABASE IF NOT EXISTSagenda_cultural;
+CREATE DATABASE IF NOT EXISTS agenda_cultural;
 USE agenda_cultural;
 
 -- ==========================================
