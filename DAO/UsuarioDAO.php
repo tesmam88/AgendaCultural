@@ -1,6 +1,4 @@
-
 <?php
-
 namespace App\DAO;
 
 use PDO;
@@ -24,14 +22,11 @@ class UsuarioDAO extends DAO
                 WHERE id_usuario = ?";
 
         $stmt = self::$connection->prepare($sql);
-
         $stmt->bindValue(1, $idUsuario, PDO::PARAM_INT);
-
         $stmt->execute();
 
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
-
 
     // ==========================================
     // BUSCAR USUARIO POR EMAIL
@@ -44,14 +39,11 @@ class UsuarioDAO extends DAO
                 WHERE email = ?";
 
         $stmt = self::$connection->prepare($sql);
-
         $stmt->bindValue(1, $email, PDO::PARAM_STR);
-
         $stmt->execute();
 
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
-
 
     // ==========================================
     // BUSCAR USUARIO POR EMAIL OU DOCUMENTO
@@ -59,7 +51,6 @@ class UsuarioDAO extends DAO
 
     public function buscarPorLogin(string $login): ?array
     {
-        // Verifica se o login informado é um e-mail
         if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
 
             $sql = "SELECT *
@@ -70,7 +61,6 @@ class UsuarioDAO extends DAO
 
         } else {
 
-            // Remove pontos, traços, barras e espaços do documento
             $documento = preg_replace('/\D/', '', $login);
 
             if (empty($documento)) {
@@ -91,14 +81,11 @@ class UsuarioDAO extends DAO
         }
 
         $stmt = self::$connection->prepare($sql);
-
         $stmt->bindValue(1, $valor, PDO::PARAM_STR);
-
         $stmt->execute();
 
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
-
 
     // ==========================================
     // LISTAR TODOS OS USUARIOS
@@ -117,12 +104,10 @@ class UsuarioDAO extends DAO
                 ORDER BY id_usuario";
 
         $stmt = self::$connection->prepare($sql);
-
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-
 
     // ==========================================
     // CADASTRAR USUARIO
@@ -148,7 +133,6 @@ class UsuarioDAO extends DAO
 
         return (int) self::$connection->lastInsertId();
     }
-
 
     // ==========================================
     // ATUALIZAR USUARIO

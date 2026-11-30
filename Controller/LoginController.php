@@ -1,48 +1,74 @@
 <?php
-// Controller/LoginController.php
-session_start();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $login = $_POST['login'] ?? '';
-    $senha = $_POST['senha'] ?? '';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../DAO/DAO.php';
+require_once __DIR__ . '/../DAO/UsuarioDAO.php';
+require_once __DIR__ . '/../Core/Session.php';
 
-    // Mock: Simulando um banco de dados
-    $usuariosMock = [
-        'admin@agenda.com' => [
-            'senha' => '123',
-            'perfil' => 'admin',
-            'redirecionamento' => '../View/admin/dashboard.php'
+use App\DAO\UsuarioDAO;
+
+Session::iniciar();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../View/auth/login.php');
+    exit;
+}
+
+$login = trim($_POST['login'] ?? '');
+$senha = $_POST['senha'] ?? '';
+
+try {
+    $usuarioDAO = new UsuarioDAO();
+    $usuario = $usuarioDAO->buscarPorLogin($login);
+
+    if (
+        !$usuario ||
+        $usuario['status'] !== 'Ativo' ||
+        !password_verify($senha, $usuario['senha'])
+    ) {
+        throw new RuntimeException('Credenciais inválidas.');
+    }
+
+    $perfis = [
+        1 => [
+            'nome' => 'admin',
+            'pagina' => '../View/admin/dashboard.php'
         ],
-        'curador@agenda.com' => [
-            'senha' => '123',
-            'perfil' => 'curador',
-            'redirecionamento' => '../View/curador/pendentes.php'
+        2 => [
+            'nome' => 'curador',
+            'pagina' => '../View/curador/pendentes.php'
         ],
-        'organizador@agenda.com' => [
-            'senha' => '123',
-            'perfil' => 'organizador',
-            'redirecionamento' => '../View/organizador/dashboard.php'
+        3 => [
+            'nome' => 'organizador',
+            'pagina' => '../View/organizador/dashboard.php'
         ]
     ];
 
-    // Verifica se o usuário existe no array e se a senha está correta
-    if (array_key_exists($login, $usuariosMock) && $usuariosMock[$login]['senha'] === $senha) {
-        
-        // Salva dados na sessão (opcional, mas recomendado no MVC)
-        $_SESSION['usuario_logado'] = $login;
-        $_SESSION['perfil'] = $usuariosMock[$login]['perfil'];
+    $perfilId = (int) $usuario['perfil_id'];
 
-        // Redireciona para a página específica do perfil
-        header("Location: " . $usuariosMock[$login]['redirecionamento']);
-        exit;
-    } else {
-        // Retorna para a View de login exibindo o erro
-        $erro = "E-mail ou senha inválidos.";
-        include '../View/auth/login.php';
-        exit;
+    if (!isset($perfis[$perfilId])) {
+        throw new RuntimeException('Perfil inválido.');
     }
-} else {
-    // Se não for POST, apenas carrega a View de login
-    include '../View/auth/login.php';
+
+    // Renova o identificador da sessão após o login.
+    session_regenerate_id(true);
+
+    // Armazena os dados necessários para a autenticação.
+    Session::definir('usuario_id', (int) $usuario['id_usuario']);
+    Session::definir('usuario_logado', $usuario['email']);
+    Session::definir('perfil', $perfis[$perfilId]['nome']);
+
+    // Redireciona conforme o perfil do usuário.
+    header('Location: ' . $perfis[$perfilId]['pagina']);
+    exit;
+
+} catch (RuntimeException $e) {
+    $erro = 'E-mail, CPF ou senha inválidos.';
+    require __DIR__ . '/../View/auth/login.php';
+
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    http_response_code(500);
+    $erro = 'Não foi possível realizar o login. Tente novamente.';
+    require __DIR__ . '/../View/auth/login.php';
 }
-?>

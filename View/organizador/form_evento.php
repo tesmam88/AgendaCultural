@@ -36,7 +36,7 @@ $categorias = ['Shows', 'Festivais', 'Feiras', 'Gastronomia', 'Exposições', 'C
                 <span class="status-badge status-badge--pending">Status inicial: Pendente</span>
             </div>
 
-            <form method="post" action="#">
+            <form method="post" action="../../Controller/EventoController.php">
                 <div class="form-grid">
                     <div class="form-campo">
                         <label for="nome">Nome do evento *</label>
