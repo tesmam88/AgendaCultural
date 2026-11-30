@@ -59,11 +59,14 @@ CREATE VIEW vw_eventos_reprovados AS
 SELECT
     e.nome,
     u.nome AS organizador,
-    e.motivo_reprovacao
+    cu.observacao AS motivo_reprovacao
 FROM eventos e
 INNER JOIN usuarios u
     ON e.organizador_id = u.id_usuario
-WHERE e.status = 'Reprovado';
+INNER JOIN curadoria cu
+    ON cu.evento_id = e.id_evento
+WHERE e.status = 'Reprovado'
+  AND cu.status = 'Reprovado';
 
 
 -- USUARIOS E SEUS PERFIS
